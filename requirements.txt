@@ -1,0 +1,11 @@
+# TabFM itself (Apache-2.0 code; pretrained weights download separately from
+# Hugging Face under the non-commercial tabfm-non-commercial-v1.0 license).
+tabfm @ git+https://github.com/google-research/tabfm.git
+
+# Needed by huggingface_hub to load the .safetensors weight files
+# (not pulled in by tabfm's own dependency list as of v1.0.1).
+safetensors
+
+# Install torch separately BEFORE this file (see setup.sh) so you can pick
+# the CPU-only wheel or a CUDA build:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
