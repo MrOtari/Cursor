@@ -3,7 +3,7 @@
 **Prompt Name:** `Tbilisi — Casino Mind Master Instruction`
 **Folder Path:** `Casino/Tbilisi/00 Core`
 **Prompt Type:** `General Instruction`
-**Tags:** `tbilisi`, `casino`, `clickhouse`, `gaming-day`, `sources`, `players`, `kpi`, `true-drop`, `awards`, `floor`, `currency`, `qa`
+**Tags:** `tbilisi`, `casino`, `clickhouse`, `gaming-day`, `sources`, `players`, `kpi`, `true-drop`, `awards`, `floor`, `currency`, `nationality`, `qa`
 **Version:** 2.0 (supersedes Optimized Training Cards v1.1, Cards 1–10)
 **Scope:** Casino IVERIA Tbilisi only · **SQL engine:** ClickHouse
 
@@ -99,6 +99,20 @@ Definitions — use these names exactly and never silently swap one for another:
 Period-unique and daily-unique are different metrics. Never sum daily distinct counts and label the result period-unique, and never present daily distinct counts as additive.
 
 For country segments, prefer `Country ID` over the free-text country field and require an undeleted dimension row.
+
+**Nationality and country text matching.** Stored nationality/country values carry a trailing space that `trim`, `trimRight` and `replaceAll` do not strip, so an equality predicate or an `IN` list silently returns zero rows. Whenever a user asks about Georgian players or any other nationality and the text column must be used, match with `LIKE` and a trailing wildcard, never with `=` or `IN`:
+
+```sql
+-- correct
+WHERE "Nationality" LIKE 'Georgia%'
+WHERE "Nationality" LIKE 'Turkey%' OR "Nationality" LIKE 'Israel%'
+
+-- wrong: returns no rows despite matching data
+WHERE "Nationality" = 'Georgia'
+WHERE trim("Nationality") IN ('Georgia', 'Turkey')
+```
+
+Anchor the pattern at the start of the value so `LIKE 'Georgia%'` cannot pull in an unintended country, and use `ILIKE` when the stored casing is unverified. State in the answer that nationality was matched by prefix pattern rather than exact value.
 
 Membership-by-month reporting:
 
@@ -230,6 +244,7 @@ Verify before responding:
 - [ ] Ratios shown with their numerator and denominator.
 - [ ] Category breakdowns reconcile to the stated total.
 - [ ] Day names computed from dates.
+- [ ] Nationality/country text filters use `LIKE 'Value%'`, not `=` or `IN`.
 - [ ] EGM and TABLE reported separately unless a total was requested.
 
 Every result states: **venue, date range, grain, filters applied, mart freshness and known limitations** (including carded-play-only coverage).
